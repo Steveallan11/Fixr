@@ -1,7 +1,7 @@
 'use client'
 
 import { ChatContainer } from '@/components/chat/ChatContainer'
-import { useChat } from '@/lib/hooks/useChat'
+import { useChatAI } from '@/lib/hooks/useChatAI'
 
 export default function ChatPage() {
   const {
@@ -9,8 +9,9 @@ export default function ChatPage() {
     currentChips,
     isLoading,
     sendMessage,
-    selectChip
-  } = useChat()
+    selectChip,
+    useRealAI
+  } = useChatAI({ useRealAI: !!process.env.NEXT_PUBLIC_OPENAI_ENABLED })
 
   return (
     <div className="h-screen flex flex-col">
@@ -29,7 +30,7 @@ export default function ChatPage() {
         </div>
         
         <div className="text-xs text-muted-foreground">
-          Demo Mode
+          {useRealAI ? 'AI Powered' : 'Demo Mode'}
         </div>
       </header>
 
