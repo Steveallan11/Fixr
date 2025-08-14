@@ -40,7 +40,7 @@ export default function OnboardingPage() {
       const { profile: existingProfile } = await FirestoreService.getTradeProfile(user.uid)
       
       if (existingProfile) {
-        setTradeProfile(existingProfile)
+        setTradeProfile(existingProfile as Partial<TradeProfile>)
       } else {
         // Initialize new trade profile
         const newProfile: Partial<TradeProfile> = {

@@ -1,6 +1,6 @@
 // Chat and conversation types for Fixr
 
-export type UserRole = 'homeowner' | 'tenant' | 'landlord' | 'trade' | 'supplier' | 'admin'
+export type UserRole = 'homeowner' | 'tenant' | 'landlord' | 'trade' | 'tradesperson' | 'supplier' | 'admin'
 
 export type ChatState = 
   | 'welcome'
