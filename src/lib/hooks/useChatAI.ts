@@ -78,16 +78,129 @@ export function useChatAI({
 
   const callAIEndpoint = useCallback(async (message: string) => {
     if (!useRealAI) {
-      // Fallback to simple responses for demo without API key
+      // Intelligent demo mode responses
+      const lowerMessage = message.toLowerCase()
+      
+      // Roof issues
+      if (lowerMessage.includes('roof') || lowerMessage.includes('leak') || lowerMessage.includes('water')) {
+        if (lowerMessage.includes('leak')) {
+          return {
+            response: "A roof leak needs immediate attention! I can help you find a qualified roofer. Is this an emergency situation where water is actively coming through, or is it a slower leak you've noticed?",
+            chips: [
+              { id: 'emergency', label: 'Emergency - water coming through now', value: 'emergency roof leak', icon: '🚨' },
+              { id: 'urgent', label: 'Urgent - noticed water damage', value: 'urgent roof leak', icon: '⚡' },
+              { id: 'inspection', label: 'Need roof inspection first', value: 'roof inspection', icon: '🔍' }
+            ],
+            nextState: 'triage',
+            entities: { trade_category: 'roofer', urgency: 'emergency' },
+            confidence: 0.9
+          }
+        }
+        return {
+          response: "I can help you find a roofer for your roof issue. What specific problem are you experiencing?",
+          chips: [
+            { id: 'leak', label: 'Water leak', value: 'roof is leaking', icon: '💧' },
+            { id: 'damage', label: 'Visible damage', value: 'roof damage', icon: '🏠' },
+            { id: 'maintenance', label: 'General maintenance', value: 'roof maintenance', icon: '🔧' }
+          ],
+          nextState: 'triage',
+          entities: { trade_category: 'roofer' },
+          confidence: 0.85
+        }
+      }
+      
+      // Plumbing issues
+      if (lowerMessage.includes('plumb') || lowerMessage.includes('pipe') || lowerMessage.includes('tap') || lowerMessage.includes('drain')) {
+        return {
+          response: "I'll help you find a qualified plumber. What's the specific plumbing issue you're dealing with?",
+          chips: [
+            { id: 'leak', label: 'Pipe leak', value: 'pipe leaking', icon: '💧' },
+            { id: 'blocked', label: 'Blocked drain/toilet', value: 'blocked drain', icon: '🚫' },
+            { id: 'no_water', label: 'No hot water', value: 'no hot water', icon: '❄️' },
+            { id: 'repair', label: 'Tap/fixture repair', value: 'tap repair', icon: '🔧' }
+          ],
+          nextState: 'triage',
+          entities: { trade_category: 'plumber' },
+          confidence: 0.9
+        }
+      }
+      
+      // Electrical issues
+      if (lowerMessage.includes('electric') || lowerMessage.includes('power') || lowerMessage.includes('light') || lowerMessage.includes('socket')) {
+        return {
+          response: "Electrical issues require a qualified electrician. What electrical problem are you experiencing?",
+          chips: [
+            { id: 'no_power', label: 'No power/tripped fuse', value: 'no power', icon: '⚡' },
+            { id: 'lights', label: 'Lights not working', value: 'lights broken', icon: '💡' },
+            { id: 'socket', label: 'Socket/outlet issue', value: 'socket problem', icon: '🔌' },
+            { id: 'installation', label: 'New installation', value: 'electrical installation', icon: '🔧' }
+          ],
+          nextState: 'triage',
+          entities: { trade_category: 'electrician' },
+          confidence: 0.9
+        }
+      }
+      
+      // Heating issues
+      if (lowerMessage.includes('heat') || lowerMessage.includes('boiler') || lowerMessage.includes('radiator') || lowerMessage.includes('cold')) {
+        return {
+          response: "I can help you find a heating engineer. What's wrong with your heating system?",
+          chips: [
+            { id: 'no_heating', label: 'No heating at all', value: 'no heating', icon: '❄️' },
+            { id: 'boiler', label: 'Boiler problems', value: 'boiler issue', icon: '🔥' },
+            { id: 'radiator', label: 'Radiator not working', value: 'radiator problem', icon: '🌡️' },
+            { id: 'service', label: 'Service/maintenance', value: 'heating service', icon: '🔧' }
+          ],
+          nextState: 'triage',
+          entities: { trade_category: 'heating' },
+          confidence: 0.9
+        }
+      }
+      
+      // Emergency/urgency detection
+      if (lowerMessage.includes('emergency') || lowerMessage.includes('urgent') || lowerMessage.includes('asap') || lowerMessage.includes('now')) {
+        return {
+          response: "I understand this is urgent! Let me help you find someone who can assist immediately. What type of emergency are you dealing with?",
+          chips: [
+            { id: 'water_leak', label: 'Water leak emergency', value: 'emergency water leak', icon: '💧' },
+            { id: 'power_out', label: 'Power/electrical emergency', value: 'electrical emergency', icon: '⚡' },
+            { id: 'heating_out', label: 'No heating emergency', value: 'heating emergency', icon: '❄️' },
+            { id: 'security', label: 'Lock/security issue', value: 'locksmith emergency', icon: '🔒' }
+          ],
+          nextState: 'emergency_triage',
+          entities: { urgency: 'emergency' },
+          confidence: 0.95
+        }
+      }
+      
+      // Follow-up questions for more details
+      if (conversation.entities.trade_category && !conversation.entities.location) {
+        return {
+          response: `Great, I understand you need a ${conversation.entities.trade_category}. To find the best local professionals, what's your postcode or area?`,
+          chips: [
+            { id: 'location', label: 'Share my location', value: 'share location', icon: '📍' },
+            { id: 'postcode', label: 'Enter postcode', value: 'enter postcode', icon: '🏠' },
+            { id: 'price_first', label: 'Get price estimate first', value: 'get price', icon: '💷' }
+          ],
+          nextState: 'location_gathering',
+          entities: {},
+          confidence: 0.8
+        }
+      }
+      
+      // Default intelligent response
       return {
-        response: "I understand. How can I help you find the right tradesperson?",
+        response: "I'd like to understand your situation better so I can find the right professional for you. Could you tell me more about what needs to be fixed or repaired?",
         chips: [
-          { id: 'yes', label: 'Yes', value: 'yes' },
-          { id: 'no', label: 'No', value: 'no' }
+          { id: 'plumbing', label: 'Plumbing issue', value: 'plumbing problem', icon: '🔧' },
+          { id: 'electrical', label: 'Electrical problem', value: 'electrical issue', icon: '⚡' },
+          { id: 'heating', label: 'Heating/gas issue', value: 'heating problem', icon: '🔥' },
+          { id: 'structural', label: 'Building/structural', value: 'building repair', icon: '🏠' },
+          { id: 'other', label: 'Something else', value: 'other repair', icon: '🔨' }
         ],
         nextState: 'triage',
         entities: {},
-        confidence: 0.5
+        confidence: 0.7
       }
     }
 

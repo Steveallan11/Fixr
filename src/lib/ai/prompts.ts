@@ -28,23 +28,44 @@ CONTEXT: This is for homeowners, tenants, and landlords in UK seeking trade serv
 export const ENTITY_EXTRACTION_PROMPT = `Extract all relevant entities from the conversation history for trade booking.
 
 REQUIRED ENTITIES:
-- trade_category: What type of tradesperson needed
-- urgency: How quickly this needs to be resolved
+- trade_category: What type of tradesperson needed (use enum values or null if unclear)
+- urgency: How quickly this needs to be resolved (emergency/same_day/standard or null)
 - location: UK postcode and address details
 - symptoms: Description of the problem
 
 OPTIONAL ENTITIES:
-- property_type: flat/house/commercial
+- property_type: flat/house/commercial (or null if not mentioned)
 - access: Who will be present, key safe, special instructions
 - constraints: budget, timing, pets, parking
 
 RULES:
 1. Only extract entities explicitly mentioned or clearly implied
 2. UK postcodes format: SW1A 1AA, M1 1AA, etc.
-3. Mark entities as missing if not provided
-4. Calculate confidence based on clarity and completeness
+3. Use null for missing values, NOT "missing" or empty strings
+4. For booleans, use true/false, not strings
+5. For numbers, use actual numbers, not strings
+6. Calculate confidence based on clarity and completeness
 
-Return valid JSON with extracted entities and missing required fields.`
+STRICT JSON FORMAT - Use null for missing values:
+{
+  "entities": {
+    "trade_category": "plumber" | null,
+    "urgency": "emergency" | null,
+    "property_type": "flat" | null,
+    "access": {
+      "someone_home": true | null,
+      "key_safe": false | null
+    },
+    "constraints": {
+      "budget_max": 500 | null,
+      "pets": true | null
+    }
+  },
+  "missing_required": ["location", "symptoms"],
+  "confidence": 0.8
+}
+
+Return ONLY valid JSON with this exact structure.`
 
 export const PRICING_SYSTEM_PROMPT = `Calculate pricing estimates for UK trade services based on the issue description and entities.
 

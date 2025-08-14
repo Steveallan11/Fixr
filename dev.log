@@ -1,0 +1,487 @@
+
+> fixr@0.1.0 dev
+> next dev --turbopack
+
+   ▲ Next.js 15.4.6 (Turbopack)
+   - Local:        http://localhost:3000
+   - Network:      http://10.255.255.254:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 3.7s
+ ○ Compiling /api/ai/chat ...
+ ✓ Compiled /api/ai/chat in 10.6s
+Entity extraction error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.extractEntities (src/lib/ai/openai.ts:122:25)
+    at async POST (src/app/api/ai/chat/route.ts:21:29)
+  120 |
+  121 |     try {
+> 122 |       const completion = await getOpenAIClient().chat.completions.create({
+      |                         ^
+  123 |         model: 'gpt-4o-mini',
+  124 |         messages: [
+  125 |           { role: 'system', content: ENTITY_EXTRACTION_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_6b6c1e60ac0f4824843749f86707a22f',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+Triage AI error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.triage (src/lib/ai/openai.ts:66:25)
+    at async POST (src/app/api/ai/chat/route.ts:54:27)
+  64 |
+  65 |     try {
+> 66 |       const completion = await getOpenAIClient().chat.completions.create({
+     |                         ^
+  67 |         model: 'gpt-4o-mini',
+  68 |         messages: [
+  69 |           { role: 'system', content: TRIAGE_SYSTEM_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_c9fa632c87fd4e0fadbb6d200660e399',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+ POST /api/ai/chat 200 in 14548ms
+ ○ Compiling /api/ai/pricing ...
+ ✓ Compiled /api/ai/pricing in 12.4s
+ POST /api/ai/pricing 200 in 14088ms
+Pricing API error: SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at POST (src/app/api/ai/pricing/route.ts:16:31)
+  14 | export async function POST(request: NextRequest) {
+  15 |   try {
+> 16 |     const body = await request.json()
+     |                               ^
+  17 |     const { 
+  18 |       tradeCategory, 
+  19 |       urgency, 
+Pricing AI error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.calculatePricing (src/lib/ai/openai.ts:173:25)
+    at async POST (src/app/api/ai/pricing/route.ts:26:20)
+  171 |
+  172 |     try {
+> 173 |       const completion = await getOpenAIClient().chat.completions.create({
+      |                         ^
+  174 |         model: 'gpt-4o-mini',
+  175 |         messages: [
+  176 |           { role: 'system', content: PRICING_SYSTEM_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_06e4bce15702457c9af2dd289793e580',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+ POST /api/ai/pricing 200 in 1065ms
+ ○ Compiling /dev ...
+Error: Cannot apply unknown utility class `glass`
+    [2m[at onInvalidCandidate (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:1509)][0m
+    [2m[at ge (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:13:29503)][0m
+    [2m[at /home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:373][0m
+    [2m[at I (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:3:1656)][0m
+    [2m[at je (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:172)][0m
+    [2m[at bi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:780)][0m
+    [2m[at async yi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:1123)][0m
+    [2m[at async _r (/home/scooba/projects/fixr/node_modules/@tailwindcss/node/dist/index.js:10:3384)][0m
+    [2m[at async p (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4019)][0m
+    [2m[at async Object.Once (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4290)][0m
+ ✓ Compiled /dev in 7.6s
+ GET /dev 200 in 9203ms
+ ○ Compiling /chat ...
+ ✓ Compiled /chat in 4s
+ GET /chat 200 in 2693ms
+ ✓ Compiled /favicon.ico in 484ms
+ GET /favicon.ico?favicon.45db1c09.ico 200 in 1522ms
+Entity extraction error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.extractEntities (src/lib/ai/openai.ts:122:25)
+    at async POST (src/app/api/ai/chat/route.ts:21:29)
+  120 |
+  121 |     try {
+> 122 |       const completion = await getOpenAIClient().chat.completions.create({
+      |                         ^
+  123 |         model: 'gpt-4o-mini',
+  124 |         messages: [
+  125 |           { role: 'system', content: ENTITY_EXTRACTION_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_300e1019a4a141f29afa0b8623acd8b7',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+Triage AI error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.triage (src/lib/ai/openai.ts:66:25)
+    at async POST (src/app/api/ai/chat/route.ts:54:27)
+  64 |
+  65 |     try {
+> 66 |       const completion = await getOpenAIClient().chat.completions.create({
+     |                         ^
+  67 |         model: 'gpt-4o-mini',
+  68 |         messages: [
+  69 |           { role: 'system', content: TRIAGE_SYSTEM_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_9827383b1e6849afa40847409170095a',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+ POST /api/ai/chat 200 in 2353ms
+Entity extraction error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.extractEntities (src/lib/ai/openai.ts:122:25)
+    at async POST (src/app/api/ai/chat/route.ts:21:29)
+  120 |
+  121 |     try {
+> 122 |       const completion = await getOpenAIClient().chat.completions.create({
+      |                         ^
+  123 |         model: 'gpt-4o-mini',
+  124 |         messages: [
+  125 |           { role: 'system', content: ENTITY_EXTRACTION_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_89bada1b85f144d486f93e8ffbc19f3e',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+Triage AI error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.triage (src/lib/ai/openai.ts:66:25)
+    at async POST (src/app/api/ai/chat/route.ts:54:27)
+  64 |
+  65 |     try {
+> 66 |       const completion = await getOpenAIClient().chat.completions.create({
+     |                         ^
+  67 |         model: 'gpt-4o-mini',
+  68 |         messages: [
+  69 |           { role: 'system', content: TRIAGE_SYSTEM_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_6b4b9387a1594826b9aed240952f253a',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+ POST /api/ai/chat 200 in 1202ms
+Entity extraction error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.extractEntities (src/lib/ai/openai.ts:122:25)
+    at async POST (src/app/api/ai/chat/route.ts:21:29)
+  120 |
+  121 |     try {
+> 122 |       const completion = await getOpenAIClient().chat.completions.create({
+      |                         ^
+  123 |         model: 'gpt-4o-mini',
+  124 |         messages: [
+  125 |           { role: 'system', content: ENTITY_EXTRACTION_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_65448df9011a4989a60567094f77fb83',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+Triage AI error: Error: 401 Incorrect API key provided: sk-proj-*********************************************************************************************************************************************************BIAY. You can find your API key at https://platform.openai.com/account/api-keys.
+    at APIError.generate (../src/core/error.ts:76:13)
+    at OpenAI.makeStatusError (src/client.ts:445:27)
+    at OpenAI.makeRequest (src/client.ts:668:23)
+    at async FixrAI.triage (src/lib/ai/openai.ts:66:25)
+    at async POST (src/app/api/ai/chat/route.ts:54:27)
+  64 |
+  65 |     try {
+> 66 |       const completion = await getOpenAIClient().chat.completions.create({
+     |                         ^
+  67 |         model: 'gpt-4o-mini',
+  68 |         messages: [
+  69 |           { role: 'system', content: TRIAGE_SYSTEM_PROMPT }, {
+  status: 401,
+  headers: [HeadersList],
+  requestID: 'req_a334f2614bf445e18aa4ec566c7be66d',
+  error: [Object],
+  code: 'invalid_api_key',
+  param: null,
+  type: 'invalid_request_error'
+}
+ POST /api/ai/chat 200 in 1240ms
+ GET /chat 200 in 702ms
+   Reload env: .env.local
+Entity extraction error: Error [ZodError]: [
+  {
+    "received": "missing",
+    "code": "invalid_enum_value",
+    "options": [
+      "emergency",
+      "same_day",
+      "standard"
+    ],
+    "path": [
+      "entities",
+      "urgency"
+    ],
+    "message": "Invalid enum value. Expected 'emergency' | 'same_day' | 'standard', received 'missing'"
+  },
+  {
+    "received": "missing",
+    "code": "invalid_enum_value",
+    "options": [
+      "flat",
+      "house",
+      "commercial"
+    ],
+    "path": [
+      "entities",
+      "property_type"
+    ],
+    "message": "Invalid enum value. Expected 'flat' | 'house' | 'commercial', received 'missing'"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "boolean",
+    "received": "string",
+    "path": [
+      "entities",
+      "access",
+      "someone_home"
+    ],
+    "message": "Expected boolean, received string"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "boolean",
+    "received": "string",
+    "path": [
+      "entities",
+      "access",
+      "key_safe"
+    ],
+    "message": "Expected boolean, received string"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "number",
+    "received": "string",
+    "path": [
+      "entities",
+      "constraints",
+      "budget_max"
+    ],
+    "message": "Expected number, received string"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "boolean",
+    "received": "string",
+    "path": [
+      "entities",
+      "constraints",
+      "pets"
+    ],
+    "message": "Expected boolean, received string"
+  }
+]
+    at FixrAI.extractEntities (src/lib/ai/openai.ts:137:36)
+    at async POST (src/app/api/ai/chat/route.ts:21:29)
+  135 |
+  136 |       const parsed = JSON.parse(content)
+> 137 |       return EntityExtractionSchema.parse(parsed)
+      |                                    ^
+  138 |     } catch (error) {
+  139 |       console.error('Entity extraction error:', error)
+  140 |       return { {
+  issues: [Array],
+  addIssue: [Function (anonymous)],
+  addIssues: [Function (anonymous)]
+}
+Triage AI error: Error [ZodError]: [
+  {
+    "received": "",
+    "code": "invalid_enum_value",
+    "options": [
+      "flat",
+      "house",
+      "commercial"
+    ],
+    "path": [
+      "entities",
+      "property_type"
+    ],
+    "message": "Invalid enum value. Expected 'flat' | 'house' | 'commercial', received ''"
+  }
+]
+    at FixrAI.triage (src/lib/ai/openai.ts:81:32)
+    at async POST (src/app/api/ai/chat/route.ts:54:27)
+  79 |
+  80 |       const parsed = JSON.parse(content)
+> 81 |       return TriageOutputSchema.parse(parsed)
+     |                                ^
+  82 |     } catch (error) {
+  83 |       console.error('Triage AI error:', error)
+  84 |       // Fallback for demo {
+  issues: [Array],
+  addIssue: [Function (anonymous)],
+  addIssues: [Function (anonymous)]
+}
+ POST /api/ai/chat 200 in 9487ms
+ ○ Compiling /api/ai/triage ...
+ ✓ Compiled /api/ai/triage in 3.5s
+ POST /api/ai/triage 200 in 8349ms
+ POST /api/ai/pricing 200 in 4512ms
+Error: Cannot apply unknown utility class `glass`
+    [2m[at onInvalidCandidate (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:1509)][0m
+    [2m[at ge (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:13:29503)][0m
+    [2m[at /home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:373][0m
+    [2m[at I (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:3:1656)][0m
+    [2m[at je (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:172)][0m
+    [2m[at bi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:780)][0m
+    [2m[at async yi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:1123)][0m
+    [2m[at async _r (/home/scooba/projects/fixr/node_modules/@tailwindcss/node/dist/index.js:10:3384)][0m
+    [2m[at async p (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4019)][0m
+    [2m[at async Object.Once (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4290)][0m
+ ✓ Compiled in 373ms
+Error: Cannot apply unknown utility class `glass`
+    [2m[at onInvalidCandidate (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:1509)][0m
+    [2m[at ge (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:13:29503)][0m
+    [2m[at /home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:373][0m
+    [2m[at I (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:3:1656)][0m
+    [2m[at je (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:172)][0m
+    [2m[at bi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:780)][0m
+    [2m[at async yi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:1123)][0m
+    [2m[at async _r (/home/scooba/projects/fixr/node_modules/@tailwindcss/node/dist/index.js:10:3384)][0m
+    [2m[at async p (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4019)][0m
+    [2m[at async Object.Once (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4290)][0m
+   Reload env: .env.local
+   Reload env: .env.local
+ ✓ Compiled /chat in 151ms
+ ⨯ ./src/lib/hooks/useAuth.ts:126:27
+Parsing ecmascript source code failed
+[0m [90m 124 |[39m
+ [90m 125 |[39m   [36mreturn[39m (
+[31m[1m>[22m[39m[90m 126 |[39m     [33m<[39m[33mAuthContext[39m[33m.[39m[33mProvider[39m value[33m=[39m{value}[33m>[39m
+ [90m     |[39m                           [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 127 |[39m       {children}
+ [90m 128 |[39m     [33m<[39m[33m/[39m[33mAuthContext[39m[33m.[39m[33mProvider[39m[33m>[39m
+ [90m 129 |[39m   )[0m
+
+Expected '>', got 'value'
+
+Import traces:
+  Server Component:
+    ./src/lib/hooks/useAuth.ts
+    ./src/app/layout.tsx
+
+  Client Component Browser:
+    ./src/lib/hooks/useAuth.ts [Client Component Browser]
+    ./src/app/chat/page.tsx [Client Component Browser]
+    ./src/app/chat/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/lib/hooks/useAuth.ts [Client Component SSR]
+    ./src/app/chat/page.tsx [Client Component SSR]
+    ./src/app/chat/page.tsx [Server Component]
+
+
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 5.3s
+ GET /chat 500 in 6759ms
+ ⨯ ./src/lib/hooks/useAuth.ts:126:27
+Parsing ecmascript source code failed
+[0m [90m 124 |[39m
+ [90m 125 |[39m   [36mreturn[39m (
+[31m[1m>[22m[39m[90m 126 |[39m     [33m<[39m[33mAuthContext[39m[33m.[39m[33mProvider[39m value[33m=[39m{contextValue}[33m>[39m
+ [90m     |[39m                           [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 127 |[39m       {children}
+ [90m 128 |[39m     [33m<[39m[33m/[39m[33mAuthContext[39m[33m.[39m[33mProvider[39m[33m>[39m
+ [90m 129 |[39m   )[0m
+
+Expected '>', got 'value'
+
+Import traces:
+  Server Component:
+    ./src/lib/hooks/useAuth.ts
+    ./src/app/layout.tsx
+
+  Client Component Browser:
+    ./src/lib/hooks/useAuth.ts [Client Component Browser]
+    ./src/app/chat/page.tsx [Client Component Browser]
+    ./src/app/chat/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/lib/hooks/useAuth.ts [Client Component SSR]
+    ./src/app/chat/page.tsx [Client Component SSR]
+    ./src/app/chat/page.tsx [Server Component]
+
+
+ GET /chat 500 in 267ms
+ ✓ Compiled in 3s
+ ✓ Compiled /chat in 60ms
+ GET /chat 200 in 1953ms
+ ○ Compiling /firebase-setup ...
+ ✓ Compiled /firebase-setup in 1415ms
+ GET /firebase-setup 200 in 1749ms
+Error: Cannot apply unknown utility class `glass`
+    [2m[at onInvalidCandidate (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:1509)][0m
+    [2m[at ge (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:13:29503)][0m
+    [2m[at /home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:373][0m
+    [2m[at I (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:3:1656)][0m
+    [2m[at je (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:172)][0m
+    [2m[at bi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:780)][0m
+    [2m[at async yi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:1123)][0m
+    [2m[at async _r (/home/scooba/projects/fixr/node_modules/@tailwindcss/node/dist/index.js:10:3384)][0m
+    [2m[at async p (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4019)][0m
+    [2m[at async Object.Once (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4290)][0m
+ ○ Compiling /onboarding ...
+ ✓ Compiled /onboarding in 8.8s
+ GET /onboarding 200 in 11872ms
+Error: Cannot apply unknown utility class `glass`
+    [2m[at onInvalidCandidate (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:1509)][0m
+    [2m[at ge (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:13:29503)][0m
+    [2m[at /home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:373][0m
+    [2m[at I (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:3:1656)][0m
+    [2m[at je (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:18:172)][0m
+    [2m[at bi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:780)][0m
+    [2m[at async yi (/home/scooba/projects/fixr/node_modules/tailwindcss/dist/lib.js:35:1123)][0m
+    [2m[at async _r (/home/scooba/projects/fixr/node_modules/@tailwindcss/node/dist/index.js:10:3384)][0m
+    [2m[at async p (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4019)][0m
+    [2m[at async Object.Once (/home/scooba/projects/fixr/node_modules/@tailwindcss/postcss/dist/index.js:10:4290)][0m
+ ○ Compiling /matching ...
+ ✓ Compiled /matching in 12.4s
+ GET /matching 200 in 19310ms
+ ○ Compiling / ...
+ ✓ Compiled / in 7.1s
+ GET / 200 in 7886ms
+ GET /favicon.ico?favicon.45db1c09.ico 200 in 1843ms
+ GET /chat 200 in 1713ms

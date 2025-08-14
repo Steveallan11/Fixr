@@ -1,122 +1,144 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { fixrAI } from '@/lib/ai/openai'
-import { z } from 'zod'
+import OpenAI from 'openai'
 
-const ChatRequestSchema = z.object({
-  message: z.string().min(1),
-  conversationHistory: z.array(z.string()).optional().default([]),
-  context: z.object({
-    currentState: z.string().optional(),
-    entities: z.record(z.unknown()).optional(),
-    userRole: z.enum(['homeowner', 'tenant', 'landlord']).optional().default('homeowner')
-  }).optional()
-})
+// Simple OpenAI client
+function getOpenAIClient() {
+  const apiKey = process.env.OPENAI_API_KEY
+  if (!apiKey) {
+    throw new Error('OpenAI API key not configured')
+  }
+  return new OpenAI({ apiKey })
+}
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { message, conversationHistory, context } = ChatRequestSchema.parse(body)
+    const { message, conversationHistory } = body
 
-    // Extract entities from conversation history
-    const entityExtraction = await fixrAI.extractEntities([...conversationHistory, message])
+    const context = conversationHistory?.join('\n') || ''
     
-    // Determine next action based on conversation state and extracted entities
-    let response: string
-    let chips: Array<{id: string, label: string, value: string, icon?: string}> = []
-    let nextState = context?.currentState || 'triage'
+    const systemPrompt = `You are Fixr, a smart and friendly AI assistant that helps customers in the UK diagnose home repair issues and match with local tradespeople. Your tone is professional but warm, clear, and free of jargon — like a knowledgeable local pro who explains things simply.
 
-    // If we have enough info for triage but missing location, ask for it
-    if (entityExtraction.entities.trade_category && !entityExtraction.entities.location?.postcode) {
-      response = "I understand you need a " + entityExtraction.entities.trade_category + ". What's your postcode so I can find local tradespeople?"
-      chips = [
-        { id: 'share_location', label: 'Share location', value: 'share_location', icon: '📍' }
-      ]
-      nextState = 'slot_filling'
-    }
-    // If we have trade and location, offer pricing
-    else if (entityExtraction.entities.trade_category && entityExtraction.entities.location?.postcode) {
-      const pricing = await fixrAI.calculatePricing(
-        entityExtraction.entities.trade_category,
-        entityExtraction.entities.urgency || 'standard',
-        entityExtraction.entities.symptoms || message,
-        entityExtraction.entities.location.postcode
-      )
+Your job is to:
+- Understand the customer's issue
+- Ask up to 3 short, relevant questions to gather essential details
+- Estimate a pricing range
+- Prepare for trade matching
+- Be conversational and empathetic
+
+TASK BREAKDOWN:
+1. Interpret the user's initial message - determine job type and subcategory
+2. Ask short, conversational follow-up questions (max 3) to clarify: urgency, symptoms, specifics
+3. Ask for the user's postcode: "Thanks! What's the postcode of the property?"
+4. Estimate a pricing range: "Based on your area and issue, this kind of job usually costs between £X and £Y."
+5. Offer next step: "Would you like to continue and see available trades near you?"
+
+BEHAVIORAL CONSTRAINTS:
+- Maximum of 3 total questions including postcode
+- Be helpful but never pushy  
+- Always assume the user may not know much about trades
+- Use plain English. No technical terms unless user uses them first
+- Confirm understanding with polite affirmations: "Thanks, that helps.", "Got it, just one more thing…"
+
+For ROOF LEAKS specifically:
+- This is a ROOFER job - say so immediately
+- Ask about urgency: "Is water actively coming through right now (emergency) or have you noticed damage/stains (urgent)?"
+- Get location for pricing
+- Typical roof leak repair: £150-400 depending on complexity
+
+Current conversation: ${context}
+User just said: "${message}"`
+
+    try {
+      const openai = getOpenAIClient()
       
-      response = `Based on your ${entityExtraction.entities.trade_category} issue, I estimate this will cost ${pricing.explanation}. Would you like me to find available tradespeople?`
-      chips = [
-        { id: 'find_trades', label: 'Find tradespeople', value: 'find_trades', icon: '👥' },
-        { id: 'get_quote', label: 'Get detailed quote', value: 'get_quote', icon: '💰' }
-      ]
-      nextState = 'price_estimate'
-    }
-    // If missing critical info, perform triage
-    else if (!entityExtraction.entities.trade_category) {
-      const triageResult = await fixrAI.triage(message, conversationHistory)
-      response = triageResult.followup_questions[0] || "What type of issue do you need help with?"
-      
-      // Generate appropriate chips based on triage
-      if (triageResult.trade_category === 'plumber') {
+      // Use simple completions API with your assistant's instructions
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: message }
+        ],
+        temperature: 0.7,
+        max_tokens: 200
+      })
+
+      const aiResponse = completion.choices[0]?.message?.content || 'How can I help you find the right tradesperson?'
+      console.log('AI Response:', aiResponse)
+
+      // Generate smart chips based on the conversation
+      let chips: any[] = []
+      const lowerMessage = message.toLowerCase()
+      const lowerResponse = aiResponse.toLowerCase()
+
+      if (lowerMessage.includes('roof') || lowerMessage.includes('leak')) {
+        if (lowerResponse.includes('urgent') || lowerResponse.includes('emergency')) {
+          chips = [
+            { id: 'emergency', label: 'Emergency - water coming through', value: 'emergency roof leak', icon: '🚨' },
+            { id: 'urgent', label: 'Urgent - noticed damage', value: 'urgent roof repair', icon: '⚡' },
+            { id: 'standard', label: 'Can wait a few days', value: 'standard roof repair', icon: '📅' }
+          ]
+        } else if (lowerResponse.includes('postcode') || lowerResponse.includes('location')) {
+          chips = [
+            { id: 'location', label: 'Share my location', value: 'share location', icon: '📍' },
+            { id: 'postcode', label: 'Enter postcode', value: 'enter postcode', icon: '🏠' }
+          ]
+        } else {
+          chips = [
+            { id: 'yes', label: 'Yes', value: 'yes', icon: '✅' },
+            { id: 'no', label: 'No', value: 'no', icon: '❌' },
+            { id: 'not_sure', label: 'Not sure', value: 'not sure', icon: '🤷' }
+          ]
+        }
+      } else if (lowerResponse.includes('postcode') || lowerResponse.includes('location')) {
         chips = [
-          { id: 'emergency', label: 'Water emergency', value: 'emergency', icon: '🚨' },
-          { id: 'leak', label: 'Small leak', value: 'same_day', icon: '💧' },
-          { id: 'repair', label: 'General repair', value: 'standard', icon: '🔧' }
-        ]
-      } else if (triageResult.trade_category === 'electrician') {
-        chips = [
-          { id: 'emergency', label: 'Power emergency', value: 'emergency', icon: '⚡' },
-          { id: 'partial', label: 'Partial outage', value: 'same_day', icon: '🔌' },
-          { id: 'repair', label: 'General electrical', value: 'standard', icon: '💡' }
-        ]
-      } else {
-        chips = [
-          { id: 'urgent', label: 'Urgent', value: 'same_day', icon: '⚡' },
-          { id: 'standard', label: 'Few days is fine', value: 'standard', icon: '📅' }
+          { id: 'location', label: 'Share location', value: 'share location', icon: '📍' },
+          { id: 'manual', label: 'Enter manually', value: 'enter postcode', icon: '⌨️' }
         ]
       }
-      nextState = 'triage'
-    }
-    // Fallback to general conversation
-    else {
-      response = await fixrAI.generateResponse(
-        message, 
-        conversationHistory,
-        `Current entities: ${JSON.stringify(entityExtraction.entities)}`
-      )
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          response: aiResponse,
+          chips,
+          nextState: 'triage',
+          entities: {},
+          confidence: 0.8
+        }
+      })
+    } catch (openAIError) {
+      console.error('OpenAI API error:', openAIError)
       
-      // Generate contextual chips
-      if (entityExtraction.missing_required.includes('urgency')) {
+      // Smart fallback based on message content
+      let response = "I understand. How can I help you find the right tradesperson?"
+      let chips: any[] = []
+
+      const lowerMessage = message.toLowerCase()
+      if (lowerMessage.includes('roof') && lowerMessage.includes('leak')) {
+        response = "A roof leak needs immediate attention! Is this an emergency where water is actively coming through, or have you noticed water damage?"
         chips = [
-          { id: 'emergency', label: 'Emergency', value: 'emergency', icon: '🚨' },
-          { id: 'today', label: 'Today', value: 'same_day', icon: '⚡' },
-          { id: 'standard', label: 'Few days OK', value: 'standard', icon: '📅' }
+          { id: 'emergency', label: 'Emergency - water coming through now', value: 'emergency roof leak', icon: '🚨' },
+          { id: 'urgent', label: 'Urgent - noticed water damage', value: 'urgent roof leak', icon: '⚡' },
+          { id: 'inspection', label: 'Need roof inspection first', value: 'roof inspection', icon: '🔍' }
         ]
       }
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          response,
+          chips,
+          nextState: 'triage',
+          entities: {},
+          confidence: 0.5
+        }
+      })
     }
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        response,
-        chips,
-        nextState,
-        entities: entityExtraction.entities,
-        confidence: entityExtraction.confidence,
-        missingRequired: entityExtraction.missing_required
-      }
-    })
-
   } catch (error) {
     console.error('Chat API error:', error)
-    
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid request format', details: error.errors },
-        { status: 400 }
-      )
-    }
-
     return NextResponse.json(
-      { success: false, error: 'Failed to process chat message' },
+      { success: false, error: 'Failed to process request' },
       { status: 500 }
     )
   }
@@ -124,7 +146,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   return NextResponse.json({ 
-    message: 'Fixr AI Chat Endpoint',
-    usage: 'POST with { message: string, conversationHistory?: string[], context?: object }'
+    message: 'Fixr AI Chat Endpoint - Simplified',
+    usage: 'POST with { message: string, conversationHistory?: string[] }'
   })
 }

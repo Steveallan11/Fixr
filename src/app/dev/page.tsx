@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { CheckCircle, XCircle, Settings, MessageSquare } from 'lucide-react'
+import { CheckCircle, XCircle, Settings, MessageSquare, Database, User, Target } from 'lucide-react'
 import Link from 'next/link'
 
 export default function DevPage() {
@@ -173,6 +173,27 @@ export default function DevPage() {
                 <Settings className="h-4 w-4 mr-2" />
                 View API Endpoints
               </a>
+            </Button>
+            
+            <Button variant="outline" asChild className="w-full justify-start">
+              <Link href="/firebase-setup">
+                <Database className="h-4 w-4 mr-2" />
+                Firebase Setup Guide
+              </Link>
+            </Button>
+            
+            <Button variant="outline" asChild className="w-full justify-start">
+              <Link href="/onboarding">
+                <User className="h-4 w-4 mr-2" />
+                Trade Onboarding Flow
+              </Link>
+            </Button>
+            
+            <Button variant="outline" asChild className="w-full justify-start">
+              <Link href="/matching">
+                <Target className="h-4 w-4 mr-2" />
+                Matching Algorithm Demo
+              </Link>
             </Button>
           </CardContent>
         </Card>

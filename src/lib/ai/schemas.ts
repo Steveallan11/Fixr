@@ -19,23 +19,47 @@ export const TradeCategory = z.enum([
 // Urgency levels
 export const UrgencyLevel = z.enum(['emergency', 'same_day', 'standard'])
 
-// Triage output schema
+// Helper function to transform AI responses (moved up for initialization order)
+const transformString = z.string().transform((val) => {
+  if (val === 'missing' || val === '' || val === null || val === undefined) {
+    return undefined
+  }
+  return val
+})
+
+const transformBoolean = z.union([z.boolean(), z.string()]).transform((val) => {
+  if (typeof val === 'boolean') return val
+  if (val === 'true' || val === 'yes') return true
+  if (val === 'false' || val === 'no') return false
+  return undefined
+})
+
+const transformNumber = z.union([z.number(), z.string()]).transform((val) => {
+  if (typeof val === 'number') return val
+  const num = parseFloat(val as string)
+  return isNaN(num) ? undefined : num
+})
+
+// Triage output schema with flexible parsing
 export const TriageOutputSchema = z.object({
-  trade_category: TradeCategory,
-  urgency: UrgencyLevel,
-  confidence: z.number().min(0).max(1),
-  missing_slots: z.array(z.string()),
-  followup_questions: z.array(z.string()).max(3),
-  risk_flags: z.array(z.string()),
+  trade_category: z.union([TradeCategory, transformString]).transform(val => val || 'handyman'),
+  urgency: z.union([UrgencyLevel, transformString]).transform(val => val || 'standard'),
+  confidence: z.number().min(0).max(1).default(0.5),
+  missing_slots: z.array(z.string()).default([]),
+  followup_questions: z.array(z.string()).max(3).default([]),
+  risk_flags: z.array(z.string()).default([]),
   entities: z.object({
     location: z.object({
-      postcode: z.string().optional(),
-      address: z.string().optional()
+      postcode: transformString.optional(),
+      address: transformString.optional()
     }).optional(),
-    symptoms: z.string().optional(),
-    property_type: z.enum(['flat', 'house', 'commercial']).optional(),
-    access_info: z.string().optional(),
-    timeline: z.string().optional()
+    symptoms: transformString.optional(),
+    property_type: z.union([
+      z.enum(['flat', 'house', 'commercial']), 
+      transformString
+    ]).optional(),
+    access_info: transformString.optional(),
+    timeline: transformString.optional()
   }).optional()
 })
 
@@ -52,29 +76,33 @@ export const PricingOutputSchema = z.object({
   factors: z.array(z.string()).optional()
 })
 
-// Entity extraction schema
+
+// Entity extraction schema with flexible parsing
 export const EntityExtractionSchema = z.object({
   entities: z.object({
-    trade_category: TradeCategory.optional(),
-    urgency: UrgencyLevel.optional(),
+    trade_category: z.union([TradeCategory, transformString]).optional(),
+    urgency: z.union([UrgencyLevel, transformString]).optional(),
     location: z.object({
-      postcode: z.string().optional(),
-      address: z.string().optional(),
-      area: z.string().optional()
+      postcode: transformString.optional(),
+      address: transformString.optional(),
+      area: transformString.optional()
     }).optional(),
-    property_type: z.enum(['flat', 'house', 'commercial']).optional(),
-    symptoms: z.string().optional(),
+    property_type: z.union([
+      z.enum(['flat', 'house', 'commercial']), 
+      transformString
+    ]).optional(),
+    symptoms: transformString.optional(),
     access: z.object({
-      someone_home: z.boolean().optional(),
-      key_safe: z.boolean().optional(),
-      special_instructions: z.string().optional()
+      someone_home: transformBoolean.optional(),
+      key_safe: transformBoolean.optional(),
+      special_instructions: transformString.optional()
     }).optional(),
     constraints: z.object({
-      budget_max: z.number().optional(),
-      earliest_time: z.string().optional(),
-      latest_time: z.string().optional(),
-      pets: z.boolean().optional(),
-      parking: z.string().optional()
+      budget_max: transformNumber.optional(),
+      earliest_time: transformString.optional(),
+      latest_time: transformString.optional(),
+      pets: transformBoolean.optional(),
+      parking: transformString.optional()
     }).optional()
   }),
   missing_required: z.array(z.string()),
